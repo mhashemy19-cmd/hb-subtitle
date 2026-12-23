@@ -1,0 +1,22 @@
+name: Publish setup file
+# Started from HB's computer with a short-lived address of the tested build. Publishes only the file with that exact hash.
+on:
+  workflow_dispatch:
+    inputs:
+      url: { required: true }
+      sha256: { required: true }
+      tag: { required: true }
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { URL: "${{ inputs.url }}", SHA: "${{ inputs.sha256 }}", TAG: "${{ inputs.tag }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - run: |
+          set -e
+          curl -fsSL -o s.zip "$URL"
+          unzip -q s.zip
+          echo "${SHA,,}  HB-Subtitle-Setup.exe" | sha256sum -c
+          gh release create "$TAG" HB-Subtitle-Setup.exe -R "$GITHUB_REPOSITORY" --target main --title "HB Subtitle ${TAG#v}" --notes "نسخه‌ی ویندوز: زیرنویس‌یار و اکستنشن پریمیر و افترافکت. راهنمای نصب در صفحه‌ی اصلی است."
